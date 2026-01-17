@@ -629,7 +629,7 @@ def top_link_sharing_index(deltavars, epsilon=10**-10):
     LSI = np.empty((NS, 2))
     for k in range(NS):
         I = np.where(SubN[outlets, k] > epsilon)[0]
-        LSI[k, 0] = outlets[I]
+        LSI[k, 0] = outlets[I[0]]
         LSI[k, 1] = 1 - np.nanmean(1 / LinkBelong[SubN_Links[k]])
 
     return LSI
@@ -664,9 +664,9 @@ def top_number_alternative_paths(deltavars, epsilon=10**-15):
     paths = np.empty((null_space_v.shape[0], 2))
     for i in range(null_space_v.shape[0]):
         I = np.where(vN[outlets, i] > epsilon)[0]
-        vN[:, i] = vN[:, i] / vN[outlets[I], i]
-        paths[i, 0] = outlets[I]
-        paths[i, 1] = vN[apexid, i]
+        vN[:, i] = vN[:, i] / vN[outlets[I[0]], i]
+        paths[i, 0] = outlets[I[0]]
+        paths[i, 1] = vN[apexid[0], i]
 
     return paths
 
@@ -710,13 +710,13 @@ def top_resistance_distance(deltavars, epsilon=10**-15):
 
         # Compute RD
         I = np.where(SubN[outlets, i] > epsilon)[0]
-        o = outlets[I]
-        a = apexid
+        o = outlets[I[0]]
+        a = apexid[0]
         RD[i, 0] = o
 
         # Map matrix indices to node IDs for graph shortest path
-        apex_node_id = node_list[a[0]]
-        outlet_node_id = node_list[o[0]]
+        apex_node_id = node_list[a]
+        outlet_node_id = node_list[o]
 
         # Topological distance: shortest path weighted by link lengths
         TopoDist = graphshortestpath(G_len, apex_node_id, outlet_node_id)
@@ -828,7 +828,7 @@ def dyn_flux_sharing_index(deltavars, epsilon=10**-10):
     for k in range(NS):
         I = np.where(SubN[outlets, k] > epsilon)[0]
         if len(I) != 0:
-            FSI[k, 0] = outlets[I]
+            FSI[k, 0] = outlets[I[0]]
             # Downstream nodes of all the links in the subnetwork
             NodesD = r[SubN_Links[k]]
             FSI[k, 1] = 1 - np.nanmean(SubN[NodesD, k])
