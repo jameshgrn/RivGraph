@@ -1471,7 +1471,7 @@ def skel_pixel_curvature(Iskel, nwalk=4):
         if np.isnan(x1):
             if np.ptp(xs1) >= np.ptp(ys1):
                 w1fit = [np.array(xs1, ndmin=2), np.array(ys1, ndmin=2)]
-                m1 = np.linalg.lstsq(w1fit[0].T, w1fit[1].T, rcond=-1)[0]
+                m1 = np.linalg.lstsq(w1fit[0].T, w1fit[1].T, rcond=-1)[0].item()
                 dx = 1 * np.sign(walks[0][0][-1]-walks[0][0][0])
                 if dx == 0:
                     dx = 1
@@ -1479,7 +1479,7 @@ def skel_pixel_curvature(Iskel, nwalk=4):
                 y1 = -m1 * dx
             else:
                 w1fit = [np.array(ys1, ndmin=2), np.array(xs1, ndmin=2)]
-                m1 = np.linalg.lstsq(w1fit[0].T, w1fit[1].T, rcond=-1)[0]
+                m1 = np.linalg.lstsq(w1fit[0].T, w1fit[1].T, rcond=-1)[0].item()
                 dy = -(1 * np.sign(walks[0][1][-1] - walks[0][1][0]))
                 y1 = dy
                 x1 = -m1 * dy
@@ -1487,7 +1487,7 @@ def skel_pixel_curvature(Iskel, nwalk=4):
         if np.isnan(x2):
             if np.ptp(xs2) >= np.ptp(ys2):
                 w2fit = [np.array(xs2, ndmin=2), np.array(ys2, ndmin=2)]
-                m2 = np.linalg.lstsq(w2fit[0].T, w2fit[1].T, rcond=-1)[0]
+                m2 = np.linalg.lstsq(w2fit[0].T, w2fit[1].T, rcond=-1)[0].item()
                 dx = 1 * np.sign(walks[1][0][-1]-walks[1][0][0])
                 if dx == 0:
                     dx = 1
@@ -1495,7 +1495,7 @@ def skel_pixel_curvature(Iskel, nwalk=4):
                 y2 = -m2 * dx
             else:
                 w2fit = [np.array(ys2, ndmin=2), np.array(xs2, ndmin=2)]
-                m2 = np.linalg.lstsq(w2fit[0].T, w2fit[1].T, rcond=-1)[0]
+                m2 = np.linalg.lstsq(w2fit[0].T, w2fit[1].T, rcond=-1)[0].item()
                 dy = -(1 * np.sign(walks[1][1][-1] - walks[1][1][0]))
                 y2 = dy
                 x2 = -m2 * dy
