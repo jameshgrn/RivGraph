@@ -10,7 +10,6 @@ Image Utilities (im_utils.py)
 Many of these functions are wrappers around functionality found in skimage or
 opencv that either add additonal functionality or provide convenience.
 """
-import cv2
 import numpy as np
 from scipy import ndimage as nd
 from skimage import morphology, measure, util
@@ -664,24 +663,42 @@ def regionprops(I, props, connectivity=2):
         elif prop == 'perimeter':
             perim = []
             for blob in coords:
-                # Crop to blob to reduce cv2 computation time and save memory
+                # Crop to blob to reduce computation time and save memory
                 Ip, cropped = crop_binary_coords(blob)
 
                 # Pad cropped image to avoid edge effects
                 Ip = np.pad(Ip, 1, mode='constant')
 
-                # Convert to cv2-ingestable data type
-                Ip = np.array(Ip, dtype='uint8')
-                contours, _ = cv2.findContours(Ip, cv2.RETR_TREE,
-                                               cv2.CHAIN_APPROX_NONE)
-                # IMPORTANT: findContours returns points as (x,y) rather than (row, col)
-                contours = contours[0]
-                crows = []
-                ccols = []
-                for c in contours:
-                    crows.append(c[0][1] + cropped[1] - 1)  # must add back the cropped rows and columns, as well as the single-pixel pad
-                    ccols.append(c[0][0] + cropped[0] - 1)
-                cont_np = np.transpose(np.array((crows, ccols)))  # format the output
+                # Find contours using skimage (returns row, col coordinates at subpixel level)
+                contours = measure.find_contours(Ip, level=0.5)
+                if len(contours) > 0:
+                    # Take the first (outer) contour
+                    contour = contours[0]
+                    # Extract boundary pixels: for each contour point, find the adjacent
+                    # pixel that's inside the blob (=1)
+                    boundary_pixels = []
+                    for point in contour[:-1]:  # Skip last point (closes the loop)
+                        r, c = point
+                        # Check adjacent integer coordinates
+                        for dr in [0, 1]:
+                            for dc in [0, 1]:
+                                ri = int(np.floor(r)) + dr
+                                ci = int(np.floor(c)) + dc
+                                if 0 <= ri < Ip.shape[0] and 0 <= ci < Ip.shape[1]:
+                                    if Ip[ri, ci] == 1:
+                                        boundary_pixels.append((ri, ci))
+                    # Remove duplicates preserving order
+                    seen = set()
+                    unique_boundary = []
+                    for p in boundary_pixels:
+                        if p not in seen:
+                            seen.add(p)
+                            unique_boundary.append(p)
+                    # Adjust for crop offset and padding (-1 for the pad)
+                    cont_np = np.array([[r + cropped[1] - 1, c + cropped[0] - 1]
+                                        for r, c in unique_boundary])
+                else:
+                    cont_np = np.array([]).reshape(0, 2)
                 perim.append(cont_np)
             out[prop] = perim
         elif prop == 'convex_area':
@@ -727,7 +744,7 @@ def erode(I, n=1, strel='square'):
         return I
 
     if strel == 'square':
-        selem = morphology.square(3)
+        selem = morphology.footprint_rectangle((3, 3))
     elif strel == 'plus':
         selem = morphology.diamond(1)
     elif strel == 'disk':
@@ -765,7 +782,7 @@ def dilate(I, n=1, strel='square'):
         return I
 
     if strel == 'square':
-        selem = morphology.square(3)
+        selem = morphology.footprint_rectangle((3, 3))
     elif strel == 'plus':
         selem = morphology.diamond(1)
     elif strel == 'disk':
@@ -939,12 +956,11 @@ def im_connectivity(I):
     I[I != 0] = 1
     I = np.uint8(I)
 
-    kernel = np.uint8([[1,  1, 1],
+    kernel = np.array([[1,  1, 1],
                        [1, 10, 1],
-                       [1,  1, 1]])
+                       [1,  1, 1]], dtype=np.uint8)
 
-    src_depth = -1
-    filtered = cv2.filter2D(I, src_depth, kernel)
+    filtered = nd.convolve(I, kernel, mode='constant', cval=0)
     Iret = np.zeros(np.shape(filtered), dtype='uint8')
     Iret[filtered > 10] = filtered[filtered > 10]-10
     return Iret
@@ -1085,8 +1101,7 @@ def skel_branchpoints(Iskel):
     rmvals.update([27, 54, 432, 283, 433, 118])
 
     # Convolve
-    src_depth = -1
-    Iconv = cv2.filter2D(Ibps, src_depth, kern)
+    Iconv = nd.correlate(Ibps, kern, mode='constant', cval=0)
 
     # Remove unwanted branchpoints based on patterns
     Irm_flat = np.isin(Iconv.ravel(), list(rmvals))
@@ -1217,7 +1232,7 @@ def skel_branchpoints(Iskel):
 
     # To wrap up, reconvolve with the updated branchpoint image to filter
     # branchpoints made removable by the previous filtering
-    Iconv = cv2.filter2D(Ibps, src_depth, kern)
+    Iconv = nd.correlate(Ibps, kern, mode='constant', cval=0)
     # Remove unwanted branchpoints based on patterns
     Irm_flat = np.isin(Iconv.ravel(), list(rmvals))
     rmy, rmx = np.unravel_index(np.where(Irm_flat == 1), Iconv.shape)

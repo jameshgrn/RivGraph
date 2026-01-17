@@ -18,7 +18,6 @@ dependencies = [
   "scipy>=1.9",
   "loguru",
   "networkx>=2.7",
-  "opencv-python",
   "shapely>=2.0",
   "geopandas",
   "fastdtw",
