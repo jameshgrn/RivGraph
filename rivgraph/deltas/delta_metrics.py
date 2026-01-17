@@ -44,6 +44,10 @@ def compute_delta_metrics(links, nodes):
     # Compute the intermediate variables required to compute delta metrics
     deltavars = intermediate_vars(G)
 
+    # Also create a length-weighted graph for topological distance calculations
+    G_len = graphiphy(links_m, nodes_m, weight='len_adj')
+    deltavars['G_len'] = G_len
+
     # Compute metrics
     metrics = dict()
     ner, pexc, ner_randomized = delta_nER(deltavars, N=200)
@@ -292,6 +296,9 @@ def intermediate_vars(G):
 
     """
     deltavars = dict()
+
+    # Store node list for mapping matrix indices to node IDs
+    deltavars['node_list'] = list(G.nodes())
 
     # The weighted adjacency matrix (A) of a Directed Acyclic Graph (DAG) has
     # entries a_{uv} that correspond to the fraction of the flux
@@ -668,21 +675,23 @@ def top_resistance_distance(deltavars, epsilon=10**-15):
     """
     Compute the topologic resistance distance.
 
-    NOTE! TopoDist was not supplied with this function--can use networkX to
-    compute shortest path but need to know what "shortest" means
-    This function will not work until TopoDist is resolved.
     Computes the resistance distance (RD) from the Apex to each of the
     shoreline outlets. The value of RD between two nodes is the effective
     resistance between the two nodes when each link in the network is replaced
     by a 1 ohm resistor.
-    """
-    print("Warning: resistance distances are incorrect. See https://github.com/VeinsOfTheEarth/RivGraph/issues/103.")
 
+    The RD is normalized by the topological distance (shortest path weighted
+    by link lengths) to allow comparison across networks of different sizes.
+    """
     apexid = deltavars['apex']
     outlets = deltavars['outlets']
+    node_list = deltavars['node_list']
 
-    # Don't need weights
+    # Don't need weights for resistance calculation (each link = 1 ohm)
     As = deltavars['A_uw'].copy()
+
+    # Get length-weighted graph for topological distance
+    G_len = deltavars['G_len']
 
     # Compute the RD within each subnetwork
     SubN = deltavars['SubN_w'].copy()
@@ -705,8 +714,12 @@ def top_resistance_distance(deltavars, epsilon=10**-15):
         a = apexid
         RD[i, 0] = o
 
-        # Distance between the apex and the ith outlet
-        TopoDist = graphshortestpath(As_i, a[0], o[0])
+        # Map matrix indices to node IDs for graph shortest path
+        apex_node_id = node_list[a[0]]
+        outlet_node_id = node_list[o[0]]
+
+        # Topological distance: shortest path weighted by link lengths
+        TopoDist = graphshortestpath(G_len, apex_node_id, outlet_node_id)
 
         # RD is normalized by TopoDist to be able to compare networks of different size
         RD[i, 1] = (invL[a, a] + invL[o, o] - invL[a, o] - \
@@ -715,17 +728,31 @@ def top_resistance_distance(deltavars, epsilon=10**-15):
     return RD
 
 
-def graphshortestpath(A, start, finish):
+def graphshortestpath(G, start, finish):
     """
-    Find the shortest path.
+    Find the shortest path weighted by link lengths.
 
-    Uses networkx functions to find the shortest path along a graph defined
-    by A; path is simply defined as the number of links. Actual length not
-    considered. Number of links in the shortest path is returned.
+    Uses networkx to find the shortest path along a graph, weighted by
+    link lengths. Returns the total path length (sum of link lengths).
+    The graph is treated as undirected for distance calculation.
 
+    Parameters
+    ----------
+    G : networkx.DiGraph
+        Graph with 'weight' attribute on edges representing link lengths.
+    start : int
+        Starting node ID.
+    finish : int
+        Ending node ID.
+
+    Returns
+    -------
+    float
+        Total length of the shortest path.
     """
-    G = nx.from_numpy_array(A)
-    sp = nx.shortest_path_length(G, start, finish)
+    # Use undirected graph for topological distance (network distance)
+    G_undirected = G.to_undirected()
+    sp = nx.shortest_path_length(G_undirected, start, finish, weight='weight')
 
     return sp
 
