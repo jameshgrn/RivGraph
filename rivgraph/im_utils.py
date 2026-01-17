@@ -616,7 +616,7 @@ def regionprops(I, props, connectivity=2):
         Properties to compute for each blob. Can include 'area', 'coords',
         'perimeter', 'centroid', 'mean', 'perim_len', 'convex_area',
         'eccentricity', 'major_axis_length', 'minor_axis_length',
-        'label'.
+        'equivalent_diameter', 'solidity', 'label'.
     connectivity : int, optional
         If 1, 4-connectivity will be used to determine connected blobs. If
         2, 8-connectivity will be used. The default is 2.
@@ -635,7 +635,7 @@ def regionprops(I, props, connectivity=2):
     # Check that appropriate props are requested
     available_props = ['area', 'coords', 'perimeter', 'centroid', 'mean', 'perim_len',
               'convex_area', 'eccentricity', 'major_axis_length',
-              'minor_axis_length', 'equivalent_diameter', 'label']
+              'minor_axis_length', 'equivalent_diameter', 'solidity', 'label']
     props_do = [p for p in props if p in available_props]
     cant_do = set(props) - set(props_do)
     if len(cant_do) > 0:
@@ -711,6 +711,8 @@ def regionprops(I, props, connectivity=2):
             out[prop] = np.array([p.major_axis_length for p in properties])
         elif prop == 'minor_axis_length':
             out[prop] = np.array([p.minor_axis_length for p in properties])
+        elif prop == 'solidity':
+            out[prop] = np.array([p.solidity for p in properties])
         elif prop == 'label':
             out[prop] = np.array([p.label for p in properties])
         else:

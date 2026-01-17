@@ -189,7 +189,7 @@ def bp_cluster(bp, Iskel):
     bp_neighs = walkable_neighbors(bp, Iskel)
     while bp_neighs:
         b = bp_neighs.pop()
-        if is_bp(b, Iskel) == 1:
+        if is_bp(b, Iskel):
             if b not in bp:
                 bp.extend([b])
                 bp_cluster(bp, Iskel)
@@ -413,10 +413,9 @@ def delete_link(linkid, links, nodes):
     """
     Delete a link from the links dictionary and update the nodes dictionary.
 
-    Deletes a link from the links dictionary and updates the nodes dictionary
-    to account for the deleted link. This is a special case of the delete_link
-    found in ln_utils.py, as no properties have been added yet. It is possible
-    that this function could be replaced by that one.
+    This is a simplified version for use during initial graph construction,
+    where the links/nodes dicts have minimal properties. For deleting links
+    from a fully-built network, use ln_utils.delete_link instead.
 
     Parameters
     ----------
@@ -435,8 +434,6 @@ def delete_link(linkid, links, nodes):
         Network nodes and associated properties with the link deleted.
 
     """
-    #TODO: Replace this function with the one in ln_utils.
-
     # Get index of link within links dict
     lid = links['id'].index(linkid)
 
@@ -448,7 +445,6 @@ def delete_link(linkid, links, nodes):
     # Remove the link from node connectivity
     for ni in nodeidx:
         nodes['conn'][ni].remove(linkid)
-
 
     return links, nodes
 
@@ -536,15 +532,14 @@ def is_bp(idx, Iskel):
 
     Returns
     -------
-    isbp : int
-        1 if idx is a branchpoint, else 0.
+    isbp : bool
+        True if idx is a branchpoint, else False.
 
     """
-    # TODO: change to return True/False rather than 1/0.
     # Trivial case, only one or two neighbors is not bp
     neighs = get_neighbors(idx, Iskel)
     if len(neighs) < 3:
-        return 0
+        return False
 
     # Pull out the neighborhood
     big_enough = 0
@@ -587,7 +582,7 @@ def is_bp(idx, Iskel):
 
     # Trivial case where idx is the only possible branchpoint
     if np.sum(Ic > 2) == 1:
-        return 1
+        return True
 
     # Compute number of axes and four-connectivity
     Ina = naxes_connectivity(I)
@@ -603,12 +598,7 @@ def is_bp(idx, Iskel):
     bps = iu.reglobalize_flat_idx(bps, Ic.shape, roffset, coffset, Iskel.shape)
 
     # Check input idx for being a branchpoint
-    if idx in bps:
-        isbp = 1
-    else:
-        isbp = 0
-
-    return isbp
+    return idx in bps
 
 
 def isbp_parsimonious(Ic, Icr, Inar, Infr):

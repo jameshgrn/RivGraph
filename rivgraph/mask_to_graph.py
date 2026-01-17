@@ -198,7 +198,7 @@ def skel_to_graph(Iskel):
                 links = lnu.link_updater(links, linkid, poss_steps)
 
                 # But check if it's a branchpoint, and if so, stop marching along this link and resolve all the branchpoint links
-                if walk.is_bp(poss_steps[0], Iskel) == 1:
+                if walk.is_bp(poss_steps[0], Iskel):
                     links, nodes, links2do = walk.handle_bp(linkid, poss_steps[0], nodes, links, links2do, Iskel)
                     links, nodes, links2do = walk.check_dup_links(linkid, links, nodes, links2do)
                     walking = 0 # on to next link
