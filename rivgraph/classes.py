@@ -8,10 +8,7 @@ Classes for running rivgraph commands on your channel network or centerline.
 import os
 import sys
 from loguru import logger
-try:
-    from osgeo import gdal
-except ModuleNotFoundError:
-    import gdal
+from osgeo import gdal
 import numpy as np
 import networkx as nx
 from pyproj.crs import CRS
@@ -109,13 +106,13 @@ class rivnetwork:
             first.
         Imask: numpy.ndarray
             binary mask found at mask_path loaded into a numpy array via
-            `gdal.Open().ReadAsArray()`, dtype=np.bool
+            `gdal.Open().ReadAsArray()`, dtype=bool
         links: dict
             Stores the links of the network and associated properties
         nodes: dict
             Stores the nodes of the network and associated properties
         Idist: numpy.ndarray
-            image of the distance transform of the binary mask, dtype=np.float
+            image of the distance transform of the binary mask, dtype=float
 
         """
         # Store some class attributes
@@ -715,7 +712,7 @@ class river(rivnetwork):
         Centerline of the holes-filled river channel network mask. First element in tuple are x-coordinates; second are y-coordinates.
     centerline_smooth : shapely.geometry.LineString
         A smooth version of centerline
-    max_valley_width_pixels : np.int
+    max_valley_width_pixels : int
         The maximum valley width in pixels, defined by widths along the centerline
     width_chans : float
         Average channel width
@@ -1162,13 +1159,13 @@ class centerline():
         self.mr_tm_sm_nan = self.mr_tm_sm.copy()
         if hasattr(self, 'cut_ids'):
             for c in self.cut_ids:
-                self.mr_tm_nan[self.infs_os[c]:self.infs_os[c+1]] = np.NaN
-                self.mr_tm_sm_nan[self.infs_os[c]:self.infs_os[c+1]] = np.NaN
+                self.mr_tm_nan[self.infs_os[c]:self.infs_os[c+1]] = np.nan
+                self.mr_tm_sm_nan[self.infs_os[c]:self.infs_os[c+1]] = np.nan
 
         if hasattr(self, 'erode_ids'):
             for e in self.erode_ids:
-                self.mr_tm_nan[self.infs_os[e]:self.infs_os[e+1]] = np.NaN
-                self.mr_tm_sm_nan[self.infs_os[e]:self.infs_os[e+1]] = np.NaN
+                self.mr_tm_nan[self.infs_os[e]:self.infs_os[e+1]] = np.nan
+                self.mr_tm_sm_nan[self.infs_os[e]:self.infs_os[e+1]] = np.nan
 
 
     def mig_rate_zs(self, x2, y2, dt_years, x1=None, y1=None, window=None):
@@ -1206,13 +1203,13 @@ class centerline():
         self.mr_zs_sm_nan = self.mr_zs_sm.copy()
         if hasattr(self, 'cut_ids'):
             for c in self.cut_ids:
-                self.mr_zs_nan[self.infs_os[c]:self.infs_os[c+1]] = np.NaN
-                self.mr_zs_sm_nan[self.infs_os[c]:self.infs_os[c+1]] = np.NaN
+                self.mr_zs_nan[self.infs_os[c]:self.infs_os[c+1]] = np.nan
+                self.mr_zs_sm_nan[self.infs_os[c]:self.infs_os[c+1]] = np.nan
 
         if hasattr(self, 'erode_ids'):
             for e in self.erode_ids:
-                self.mr_zs_nan[self.infs_os[e]:self.infs_os[e+1]] = np.NaN
-                self.mr_zs_sm_nan[self.infs_os[e]:self.infs_os[e+1]] = np.NaN
+                self.mr_zs_nan[self.infs_os[e]:self.infs_os[e+1]] = np.nan
+                self.mr_zs_sm_nan[self.infs_os[e]:self.infs_os[e+1]] = np.nan
 
 
     def plot(self, x=None, y=None):

@@ -551,7 +551,7 @@ def dir_centerline(links, nodes, meshpolys, meshlines, Imask, gt, pixlen):
     node_gdf = gpd.GeoDataFrame(geometry=[Point(x, y) for x, y in zip(nodecoords[0], nodecoords[1])], index=nodes['id'])
 
     # Determine which meshpoly each node lies within
-    intersect = gpd.sjoin(node_gdf, mp_gdf, op='intersects', rsuffix='right')
+    intersect = gpd.sjoin(node_gdf, mp_gdf, predicate='intersects', rsuffix='right')
 
     # Compute guess and certainty, where certainty is how many transects apart
     # the link endpoints are (longer=more certain)
@@ -591,8 +591,8 @@ def dir_centerline(links, nodes, meshpolys, meshlines, Imask, gt, pixlen):
             second = intersect.loc[lconn[1]].index_right
             if first > second:
                 first, second = second, first
-            first_mp = np.mean(np.array(meshlines[first]), axis=0)  # midpoint
-            second_mp = np.mean(np.array(meshlines[second+1]), axis=0)  # midpoint
+            first_mp = np.mean(np.array(meshlines[first].coords), axis=0)  # midpoint
+            second_mp = np.mean(np.array(meshlines[second+1].coords), axis=0)  # midpoint
         except KeyError:
             continue
 
@@ -607,10 +607,10 @@ def dir_centerline(links, nodes, meshpolys, meshlines, Imask, gt, pixlen):
 
         # Compute interior radians between centerline vector and link vector
         # (then again with link vector flipped)
-        lva = np.math.atan2(np.linalg.det([cl_vec, link_vec]),
-                            np.dot(cl_vec, link_vec))
-        lvar = np.math.atan2(np.linalg.det([cl_vec, link_vec_rev]),
-                             np.dot(cl_vec, link_vec_rev))
+        lva = np.arctan2(np.linalg.det([cl_vec, link_vec]),
+                         np.dot(cl_vec, link_vec))
+        lvar = np.arctan2(np.linalg.det([cl_vec, link_vec_rev]),
+                          np.dot(cl_vec, link_vec_rev))
 
         # Save the maximum angle
         clangs[i] = np.min(np.abs([lva, lvar]))

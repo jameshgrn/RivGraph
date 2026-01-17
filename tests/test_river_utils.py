@@ -13,18 +13,16 @@ from rivgraph.classes import centerline
 
 def test_offset_linestring():
     """
-    Test MultiLineString catch.
+    Test offset_linestring returns a LineString.
 
-    Example of this condition
-    taken from https://github.com/Toblerity/Shapely/issues/656
+    Verifies that offset_linestring properly handles offsets and returns
+    a LineString (Shapely 2.0 compatible).
     """
     line = shapely.wkt.loads("LINESTRING (0.615 -0.7176374373233079, 0.44875 -0.6083988835322591, 0.30875 -0.491886287971077, 0.19625 -0.3892309735881384, 0.11 -0.276535372660264, 0.04875 -0.1824690907834349, 0.0125 -0.04856212366768966, 0 0)")
     offset = 0.91
-    offset_line = line.parallel_offset(offset, side='right')
     OLS = cu.offset_linestring(line, offset, 'right')
 
-    # make assertions
-    assert type(offset_line) == shapely.geometry.multilinestring.MultiLineString
+    # make assertions - should always return LineString
     assert type(OLS) == shapely.geometry.linestring.LineString
 
 

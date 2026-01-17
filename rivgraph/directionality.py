@@ -1460,7 +1460,7 @@ def set_continuity(links, nodes, checknodes='all'):
         if np.sum(linkdir == 0) == 1: # If there is only a single unknown link
             unknown_link_id = conn[np.where(linkdir == 0)[0][0]]
             unknown_link_idx = links['id'].index(unknown_link_id)
-            m = mode(linkdir[linkdir > 0])
+            m = mode(linkdir[linkdir > 0], keepdims=True)
 
             lconn = links['conn'][unknown_link_idx][:]
 
@@ -1791,9 +1791,9 @@ def set_by_known_flow_directions(links, nodes, imshape, angthresh=2,
             for m in [1, -1]:  # 1 is into node, -1 is out of node
                 ul_vec = m * ul_vec
                 if len(in_dvec) > 0:
-                    in_angs.append(np.abs(np.math.atan2(np.linalg.det([in_dvec,ul_vec]),np.dot(in_dvec,ul_vec))))
+                    in_angs.append(np.abs(np.arctan2(np.linalg.det([in_dvec,ul_vec]),np.dot(in_dvec,ul_vec))))
                 if len(out_dvec) > 0:
-                    out_angs.append(np.abs(np.math.atan2(np.linalg.det([out_dvec,ul_vec]),np.dot(out_dvec,ul_vec))))
+                    out_angs.append(np.abs(np.arctan2(np.linalg.det([out_dvec,ul_vec]),np.dot(out_dvec,ul_vec))))
 
             # "Most parallel" known link is that with the smallest interior angle
             # Smallest interior angle is determined as min of both orientations of unknown link

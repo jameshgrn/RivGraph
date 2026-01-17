@@ -353,7 +353,7 @@ def neighbor_vals(I, c, r):
 
     """
     vals = np.empty((8, 1))
-    vals[:] = np.NaN
+    vals[:] = np.nan
 
     if c == 0:
 
@@ -1089,7 +1089,7 @@ def skel_branchpoints(Iskel):
     Iconv = cv2.filter2D(Ibps, src_depth, kern)
 
     # Remove unwanted branchpoints based on patterns
-    Irm_flat = np.in1d(Iconv, list(rmvals))
+    Irm_flat = np.isin(Iconv.ravel(), list(rmvals))
     rmy, rmx = np.unravel_index(np.where(Irm_flat == 1), Iconv.shape)
     Ibps[rmy, rmx] = 0
 
@@ -1219,7 +1219,7 @@ def skel_branchpoints(Iskel):
     # branchpoints made removable by the previous filtering
     Iconv = cv2.filter2D(Ibps, src_depth, kern)
     # Remove unwanted branchpoints based on patterns
-    Irm_flat = np.in1d(Iconv, list(rmvals))
+    Irm_flat = np.isin(Iconv.ravel(), list(rmvals))
     rmy, rmx = np.unravel_index(np.where(Irm_flat == 1), Iconv.shape)
     Ibps[rmy, rmx] = 0
 
@@ -1536,7 +1536,7 @@ def hand_clean(I, action='erase'):
         Imask = Image.new("1", [Ishape[1], Ishape[0]], 0)
         ImageDraw.Draw(Imask).polygon(coords, outline=1, fill=1)
 
-        return np.array(Imask, dtype=np.bool)
+        return np.array(Imask, dtype=bool)
 
 
     plt.close('all')

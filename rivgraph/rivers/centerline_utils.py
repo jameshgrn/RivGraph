@@ -87,13 +87,15 @@ def offset_linestring(linestring, distance, side):
 
     """
 
-    # Perform the offset
-    offset = linestring.parallel_offset(distance, side)
+    # Perform the offset (offset_curve replaces parallel_offset in Shapely 2.0)
+    # Note: offset_curve uses opposite sign convention for 'right' side
+    signed_distance = -distance if side == 'right' else distance
+    offset = linestring.offset_curve(signed_distance)
 
     # Ensure that offset is not a MultiLineString by deleting all but the longest linestring
     if type(offset) is shapely.geometry.multilinestring.MultiLineString:
-        ls_lengths = [ls.length for ls in offset]
-        offset = offset[ls_lengths.index(max(ls_lengths))]
+        ls_lengths = [ls.length for ls in offset.geoms]
+        offset = offset.geoms[ls_lengths.index(max(ls_lengths))]
         print('Multilinestring returned in offset_linestring; clipped to longest but check output.')
 
     # Ensure offset linestring is oriented the same as the input linestring
@@ -163,10 +165,12 @@ def inflection_pts_oversmooth(xs, ys, n_infs):
             ls_sm = LineString([(x, y) for x, y in zip(xs_sm, ys_sm)])
 
             intersects = ls.intersection(ls_sm)
-            if type(intersects) is shapely.geometry.point.Point:  # Points have no length so check
+            if intersects.is_empty:
+                n_ints = 0
+            elif hasattr(intersects, 'geoms'):  # MultiPoint, GeometryCollection, etc.
+                n_ints = len(intersects.geoms)
+            else:  # Single geometry (Point, LineString, etc.)
                 n_ints = 1
-            else:
-                n_ints = len(ls.intersection(ls_sm))
 
             if n_ints < n_infs:
                 break
@@ -201,8 +205,14 @@ def inflection_pts_oversmooth(xs, ys, n_infs):
 
     # Compute intersection points between original and oversmoothed centerline
     int_pts = ls.intersection(ls_sm)
-    int_coords = np.array([(int_pts[i].coords.xy[0][0],
-                            int_pts[i].coords.xy[1][0]) for i in range(len(int_pts))])
+    # Handle different geometry types from intersection (Shapely 2.0 compatible)
+    if int_pts.is_empty:
+        int_coords = np.array([]).reshape(0, 2)
+    elif hasattr(int_pts, 'geoms'):  # MultiPoint, GeometryCollection, etc.
+        int_coords = np.array([(pt.coords.xy[0][0], pt.coords.xy[1][0])
+                               for pt in int_pts.geoms if hasattr(pt, 'coords')])
+    else:  # Single Point
+        int_coords = np.array([[int_pts.coords.xy[0][0], int_pts.coords.xy[1][0]]])
 
     # Map the intersecting coordinates to the indices of the original signal
     idx = []

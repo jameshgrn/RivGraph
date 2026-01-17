@@ -14,7 +14,7 @@ from scipy.ndimage import distance_transform_edt
 import shapely
 from shapely.geometry import LineString, Polygon
 from scipy import signal
-from scipy.spatial.distance import cdist, euclidean
+from scipy.spatial.distance import cdist
 from matplotlib import pyplot as plt
 import geopandas as gpd
 
@@ -572,7 +572,7 @@ def valleyline_mesh(coords, avg_chan_width, buf_halfwidth, grid_spacing,
             tsect = LineString(eps)
             int_pt = tsect.intersection(cl)
 
-            if int_pt.coords == []:  # There is no intersection
+            if int_pt.is_empty:  # There is no intersection
                 # int_pts.append(None)
                 dist_to_int.append(None)
                 continue
@@ -587,14 +587,12 @@ def valleyline_mesh(coords, avg_chan_width, buf_halfwidth, grid_spacing,
 
             # int_pts.append(int_pt)
 
-        dist_to_int = np.array(dist_to_int)
-
         # Now clip the distances, centerline, and endpoints where there were no intersections
-        no_ints = dist_to_int == None
-        dist_to_int = dist_to_int[~no_ints]
+        no_ints = np.array([d is None for d in dist_to_int])
+        dist_to_int = np.array([d for d in dist_to_int if d is not None], dtype=float)
         # int_pts = [ip for i, ip in enumerate(int_pts) if no_ints[i] == False]
         cl_clip = LineString(zip(np.array(cl.coords.xy[0])[~no_ints], np.array(cl.coords.xy[1])[~no_ints]))
-        ep_clip = [ep for iep, ep in enumerate(endpts) if no_ints[iep] == False]
+        ep_clip = [ep for iep, ep in enumerate(endpts) if not no_ints[iep]]
 
         # Reset the origin
         dist_to_int = dist_to_int - dist_to_int[0]
@@ -617,7 +615,7 @@ def valleyline_mesh(coords, avg_chan_width, buf_halfwidth, grid_spacing,
             Ao = np.insert(Ao, 0, 0)
             An = np.insert(An, 0, 0)
 
-            distance, path = fastdtw(Ao, An, dist=euclidean)
+            distance, path = fastdtw(Ao, An, dist=lambda x, y: abs(x - y))
             path = np.array(path)
 
             mapper.append(path)
@@ -883,7 +881,7 @@ def compute_eBI(path_meshlines, path_links, method='local'):
     if 'wid_adj' not in links_gdf.keys():
         raise RuntimeError('Widths have not been appended to links yet; cannot compute eBI.')
 
-    inter = gpd.sjoin(meshline_gdf, links_gdf, op='intersects')
+    inter = gpd.sjoin(meshline_gdf, links_gdf, predicate='intersects')
 
     # Conver link widths to floats
     widths = links_gdf.wid_adj.values

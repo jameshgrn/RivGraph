@@ -30,7 +30,7 @@ def test_skiptolinks(synthetic_cycles):
 def test_get_islands(synthetic_cycles):
     """Test get_islands()."""
     islands = synthetic_cycles.get_islands()
-    assert np.shape(islands) == (2,)
+    assert len(islands) == 2  # islands is a tuple of (gdf, array)
     assert islands[1].shape == (15, 10)
     # make it into a dictionary for easier testing
     idict = islands[0].to_dict()

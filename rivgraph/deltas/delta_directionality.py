@@ -244,7 +244,7 @@ def set_initial_directionality(links, nodes, imshape):
             continue
         linkidx = links['id'].index(lid)
         # Set all the links with 3 or more guesses that agree
-        m = mode(lg)
+        m = mode(lg, keepdims=True)
         if m.count[0] > 2:
             links, nodes = dy.set_link(links, nodes, linkidx, m.mode[0], alg)
 

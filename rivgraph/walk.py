@@ -26,7 +26,7 @@ def handle_bp(linkid, bpnode, nodes, links, links2do, Iskel):
     ----------
     linkid : int
         Link id of the link walking from.
-    bpnode : np.int
+    bpnode : int
         Node id of the branchpoint to be resolved.
     nodes : dict
         Network nodes and associated properties.
@@ -313,7 +313,7 @@ def find_emanators(bpnode, Iskel):
 
     Parameters
     ----------
-    bpnode : np.int
+    bpnode : int
         Index within Iskel to look for emanators.
     Iskel : np.ndarray
         Image of the skeletonized mask.
@@ -382,7 +382,7 @@ def get_neighbors(idx, Iskel):
 
     Parameters
     ----------
-    idx : np.int
+    idx : int
         Index within Iskel to get neighbors.
     Iskel : np.ndarray
         Image of the skeletonized mask, but can be any image array.
@@ -529,7 +529,7 @@ def is_bp(idx, Iskel):
 
     Parameters
     ----------
-    idx : np.int
+    idx : int
         Index within Iskel to determine if it is a branchpoint.
     Iskel : np.ndarray
         Image of the skeletonized mask, but can be any image array.
@@ -699,9 +699,9 @@ def isbp_parsimonious(Ic, Icr, Inar, Infr):
 
     # Finally, choose branchpoints based on the most common branchpoints created
     # when walking from all possible branchpoints
-    mode = stats.mode([p for b in bpsave for p in b])
-    bp_init = np.ndarray.tolist(mode.mode)
-    bps = isbp_walk_for_bps(np.array(Ic, dtype=np.bool), bp_init)
+    m = stats.mode([p for b in bpsave for p in b], keepdims=True)
+    bp_init = np.ndarray.tolist(m.mode)
+    bps = isbp_walk_for_bps(np.array(Ic, dtype=bool), bp_init)
 
     return bps
 

@@ -16,7 +16,7 @@ import rivgraph.im_utils as iu
 import rivgraph.geo_utils as gu
 from scipy.ndimage import distance_transform_edt
 from shapely.geometry import Polygon
-from shapely.ops import cascaded_union
+from shapely.ops import unary_union
 from scipy import stats
 import rivgraph.im_utils as im
 import networkx as nx
@@ -76,7 +76,7 @@ def get_island_properties(Imask, pixlen, pixarea, crs, gt, props, connectivity=2
         if len(cr[0]) <= 2:
             pixgon = [pixagon(cc, rc, pixlen) for cc, rc, in zip(cr[0], cr[1])]
             if len(pixgon) > 1:
-                pixgon = cascaded_union(pixgon)
+                pixgon = unary_union(pixgon)
             pgons.append(pixgon)
         else:
             pgons.append(Polygon(zip(cr[0], cr[1])))
@@ -220,7 +220,7 @@ def surrounding_link_properties(links, nodes, Imask, islands, Iislands,
 
         # Identify the region associated with the island
         i_id = islands.id.values[idx]
-        r_id = stats.mode(Ireg[Iislands == i_id])[0][0]
+        r_id = stats.mode(Ireg[Iislands == i_id], keepdims=True)[0][0]
 
         # It is possible that the corresponding region is a 0 pixel, or one
         # that comprises the network. This usually happens only when the island

@@ -236,9 +236,9 @@ def graphiphy(links, nodes, weight=None, inletweights=None):
         raise RuntimeError('Provided weight key not in links dictionary.')
 
     if weight is None:
-        weights = np.ones((len(links['conn']), 1))
+        weights = np.ones(len(links['conn']))
     else:
-        weights = np.array(links[weight])
+        weights = np.array(links[weight]).flatten()
 
     # Check weights
     if np.sum(weights <= 0) > 0:

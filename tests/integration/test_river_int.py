@@ -130,7 +130,7 @@ def test_resample_line(test_river):
 
     # make assertions
     assert np.shape(resampled_coords) == np.shape(test_river.centerline)
-    assert np.shape(spline) == (3,)
+    assert len(spline) == 3  # spline is (t, c, k) tuple
 
 
 def test_evenly_space_line(test_river):
@@ -140,7 +140,7 @@ def test_evenly_space_line(test_river):
 
     # make assertions
     assert np.shape(resampled_coords) == np.shape(test_river.centerline)
-    assert np.shape(spline) == (3,)
+    assert len(spline) == 3  # spline is (t, c, k) tuple
 
 
 def test_centerline_mesh(test_river):
