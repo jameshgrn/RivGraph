@@ -149,7 +149,6 @@ def test_fix_cycles(known_net):
     # error: networkx.exception.NetworkXError: The edge 784-761 not in graph.
 
 
-@pytest.mark.xfail
 def test_fix_delta_cycles(known_net):
     """Test fix_delta_cycles()."""
     links = known_net.links
@@ -203,7 +202,6 @@ def test_bad_continuity(known_net):
     assert problem_nodes == [177]
 
 
-@pytest.mark.xfail
 def test_fix_source_sink(known_net):
     """Actually test fix_sources_and_sinks()."""
     links = known_net.links
