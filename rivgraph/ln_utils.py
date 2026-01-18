@@ -1544,15 +1544,14 @@ def links_to_gpd(links, gdobj):
         GDAL dataset of the original mask, created via gdal.Open().
 
     """
-    # Create geodataframe
-    links_gpd = gpd.GeoDataFrame()
-
-    # Append geometries
+    # Create geometries
     geoms = []
     for i, lidx in enumerate(links['idx']):
         coords = gu.idx_to_coords(lidx, gdobj)
         geoms.append(shapely.geometry.LineString(zip(coords[0], coords[1])))
-    links_gpd['geometry'] = geoms
+
+    # Create geodataframe with geometry
+    links_gpd = gpd.GeoDataFrame(geometry=geoms)
 
     # Append ids and connectivity
     links_gpd['id'] = links['id']
